@@ -1,34 +1,34 @@
 package ast
 
 import (
-	"my/src/token"
 	"bytes"
+	"my/src/token"
 )
 
 type Node interface {
-	TokenLiteral() string	// TokenLiteral()仅用于调试和测试
+	TokenLiteral() string // TokenLiteral()仅用于调试和测试
 	String() string
 }
 
 type Statement interface {
-    Node 
-    statementNode()
+	Node
+	statementNode()
 }
 
 type Expression interface {
-    Node
-    expressionNode()
+	Node
+	expressionNode()
 }
 
-type Program struct {		// 这个Program节点将成为语法分析器生成的每个AST的根节点。
-    Statements []Statement		// Program.Statements是一个切片，其中有实现Statement接口的AST节点。
+type Program struct { // 这个Program节点将成为语法分析器生成的每个AST的根节点。
+	Statements []Statement // Program.Statements是一个切片，其中有实现Statement接口的AST节点。
 }
 
 func (p *Program) TokenLiteral() string {
-    if len(p.Statements) > 0 {
-        return p.Statements[0].TokenLiteral()
-    } else {
-        return ""
+	if len(p.Statements) > 0 {
+		return p.Statements[0].TokenLiteral()
+	} else {
+		return ""
 	}
 }
 
@@ -42,14 +42,13 @@ func (p *Program) String() string {
 	return out.String()
 }
 
-
 type LetStatement struct {
-	Token token.Token		// token.LET 词法单元
-	Name *Identifier		// Identifier是AST节点，它表示一个标识符
-	Value Expression			// Expression是AST节点，它表示一个表达式
+	Token token.Token // token.LET 词法单元
+	Name  *Identifier // Identifier是AST节点，它表示一个标识符
+	Value Expression  // Expression是AST节点，它表示一个表达式
 }
 
-func (ls *LetStatement) statementNode() {}
+func (ls *LetStatement) statementNode()       {}
 func (ls *LetStatement) TokenLiteral() string { return ls.Token.Literal }
 func (ls *LetStatement) String() string {
 	var out bytes.Buffer
@@ -69,10 +68,10 @@ func (ls *LetStatement) String() string {
 
 type ReturnStatement struct {
 	Token       token.Token // the 'return' token
-	ReturnValue Expression   
+	ReturnValue Expression
 }
 
-func (rs *ReturnStatement) statementNode() {}
+func (rs *ReturnStatement) statementNode()       {}
 func (rs *ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
 func (rs *ReturnStatement) String() string {
 	var out bytes.Buffer
@@ -88,13 +87,12 @@ func (rs *ReturnStatement) String() string {
 	return out.String()
 }
 
-
 type ExpressionStatement struct {
 	Token      token.Token // the first token of the expression
 	Expression Expression
 }
 
-func (es *ExpressionStatement) statementNode() {}
+func (es *ExpressionStatement) statementNode()       {}
 func (es *ExpressionStatement) TokenLiteral() string { return es.Token.Literal }
 func (es *ExpressionStatement) String() string {
 	if es.Expression != nil {
@@ -107,28 +105,27 @@ type IntegerLiteral struct {
 	Token token.Token
 	Value int64
 }
-func (il *IntegerLiteral) expressionNode() {}
-func (il *IntegerLiteral) TokenLiteral() string { return il.Token.Literal }	
-func (il *IntegerLiteral) String() string { return il.Token.Literal }
 
+func (il *IntegerLiteral) expressionNode()      {}
+func (il *IntegerLiteral) TokenLiteral() string { return il.Token.Literal }
+func (il *IntegerLiteral) String() string       { return il.Token.Literal }
 
 type Identifier struct {
-	Token token.Token		// token.IDENT 词法单元
+	Token token.Token // token.IDENT 词法单元
 	Value string
-}	// 为了减少AST中各种类型节点的数量，在变量绑定中使用Identifier表示名称，之后在表示表达式中的标识符的时候，可以复用Identifier节点。
+} // 为了减少AST中各种类型节点的数量，在变量绑定中使用Identifier表示名称，之后在表示表达式中的标识符的时候，可以复用Identifier节点。
 
-func (i *Identifier) expressionNode() {}
+func (i *Identifier) expressionNode()      {}
 func (i *Identifier) TokenLiteral() string { return i.Token.Literal }
-func (i *Identifier) String() string { return i.Value }
-
+func (i *Identifier) String() string       { return i.Value }
 
 type PrefixExpression struct {
-    Token token.Token	// the prefix token, e.g. !
-    Operator string
-    Right    Expression
+	Token    token.Token // the prefix token, e.g. !
+	Operator string
+	Right    Expression
 }
 
-func (pe *PrefixExpression) expressionNode() {}
+func (pe *PrefixExpression) expressionNode()      {}
 func (pe *PrefixExpression) TokenLiteral() string { return pe.Token.Literal }
 func (pe *PrefixExpression) String() string {
 	var out bytes.Buffer
@@ -142,13 +139,13 @@ func (pe *PrefixExpression) String() string {
 }
 
 type InfixExpression struct {
-    Token    token.Token	// the operator token, e.g. +
-    Left     Expression
-    Operator string
-    Right    Expression
+	Token    token.Token // the operator token, e.g. +
+	Left     Expression
+	Operator string
+	Right    Expression
 }
 
-func (ie *InfixExpression) expressionNode() {}
+func (ie *InfixExpression) expressionNode()      {}
 func (ie *InfixExpression) TokenLiteral() string { return ie.Token.Literal }
 func (ie *InfixExpression) String() string {
 	var out bytes.Buffer
@@ -161,3 +158,12 @@ func (ie *InfixExpression) String() string {
 
 	return out.String()
 }
+
+type Boolean struct {
+	Token token.Token
+	Value bool
+}
+
+func (b *Boolean) expressionNode()      {}
+func (b *Boolean) TokenLiteral() string { return b.Token.Literal }
+func (b *Boolean) String() string       { return b.Token.Literal }

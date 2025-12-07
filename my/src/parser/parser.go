@@ -2,10 +2,10 @@ package parser
 
 import (
 	"fmt"
-	"strconv"
 	"my/src/ast"
 	"my/src/lexer"
 	"my/src/token"
+	"strconv"
 )
 
 const (
@@ -17,7 +17,7 @@ const (
 	PRODUCT     // *
 	PREFIX      // -X or !X
 	CALL        // myFunction(X)
-)	// 这些常量是用来区分运算符优先级的
+) // 这些常量是用来区分运算符优先级的
 
 var precedences = map[token.TokenType]int{
 	token.EQ:       EQUALS,
@@ -31,7 +31,7 @@ var precedences = map[token.TokenType]int{
 }
 
 type Parser struct {
-	l *lexer.Lexer		// l是指向词法分析器实例的指针，在该实例上重复调用NextToken()能不断获取输入中的下一个词法单元。
+	l *lexer.Lexer // l是指向词法分析器实例的指针，在该实例上重复调用NextToken()能不断获取输入中的下一个词法单元。
 
 	curToken  token.Token
 	peekToken token.Token
@@ -44,7 +44,7 @@ type Parser struct {
 
 type (
 	PrefixParseFn func() ast.Expression
-	InfixParseFn  func(ast.Expression) ast.Expression	// 该参数是所解析的中缀运算符左侧的内容。
+	InfixParseFn  func(ast.Expression) ast.Expression // 该参数是所解析的中缀运算符左侧的内容。
 )
 
 func (p *Parser) registerPrefix(tokenType token.TokenType, fn PrefixParseFn) {
@@ -56,7 +56,7 @@ func (p *Parser) registerInfix(tokenType token.TokenType, fn InfixParseFn) {
 
 func New(l *lexer.Lexer) *Parser {
 	p := &Parser{
-		l: l,
+		l:      l,
 		errors: []string{},
 	}
 
@@ -66,7 +66,8 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerPrefix(token.INT, p.parseIntegerLiteral)
 	p.registerPrefix(token.BANG, p.parsePrefixExpression)
 	p.registerPrefix(token.MINUS, p.parsePrefixExpression)
-
+	p.registerPrefix(token.TRUE, p.parseBoolean)
+	p.registerPrefix(token.FALSE, p.parseBoolean)
 
 	p.infixParseFns = make(map[token.TokenType]InfixParseFn)
 
@@ -87,10 +88,10 @@ func New(l *lexer.Lexer) *Parser {
 }
 
 func (p *Parser) parsePrefixExpression() ast.Expression {
-    expression := &ast.PrefixExpression{
+	expression := &ast.PrefixExpression{
 		Token:    p.curToken,
 		Operator: p.curToken.Literal,
-    }
+	}
 
 	p.nextToken()
 
@@ -99,12 +100,12 @@ func (p *Parser) parsePrefixExpression() ast.Expression {
 	return expression
 }
 
-func (p  *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
-    expression := &ast.InfixExpression{
+func (p *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
+	expression := &ast.InfixExpression{
 		Token:    p.curToken,
 		Operator: p.curToken.Literal,
 		Left:     left,
-    }
+	}
 
 	precedence := p.curPrecedence()
 	p.nextToken()
@@ -113,7 +114,9 @@ func (p  *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
 	return expression
 }
 
-func (p *Parser) parseIdentifier() ast.Expression {return &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}}
+func (p *Parser) parseIdentifier() ast.Expression {
+	return &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+}
 
 func (p *Parser) Errors() []string {
 	return p.errors
@@ -130,7 +133,7 @@ func (p *Parser) nextToken() {
 }
 
 func (p *Parser) ParseProgram() *ast.Program {
-    program := &ast.Program{}
+	program := &ast.Program{}
 	program.Statements = []ast.Statement{}
 
 	for !p.curTokenIs(token.EOF) {
@@ -156,20 +159,20 @@ func (p *Parser) parseStatement() ast.Statement {
 }
 
 func (p *Parser) parseLetStatement() *ast.LetStatement {
-	stmt := &ast.LetStatement{Token: p.curToken}	// 这里使用当前所在的词法单元（token.LET）构造了一个*ast.LetStatement节点
+	stmt := &ast.LetStatement{Token: p.curToken} // 这里使用当前所在的词法单元（token.LET）构造了一个*ast.LetStatement节点
 
-	if !p.expectPeek(token.IDENT) {		// 然后调用expectPeek来判断下一个是不是期望的词法单元，如果是，则前移词法单元指针。
+	if !p.expectPeek(token.IDENT) { // 然后调用expectPeek来判断下一个是不是期望的词法单元，如果是，则前移词法单元指针。
 		return nil
 	}
 
-	stmt.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}	// 第一次期望的是一个token.IDENT词法单元，用于构造一个*ast.Identifier节点。
+	stmt.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal} // 第一次期望的是一个token.IDENT词法单元，用于构造一个*ast.Identifier节点。
 
-	if !p.expectPeek(token.ASSIGN) {	// 然后期望下一个词法单元是等号。
+	if !p.expectPeek(token.ASSIGN) { // 然后期望下一个词法单元是等号。
 		return nil
 	}
 
 	// TODO: We're skipping the expressions until we encounter a semicolon
-	for !p.curTokenIs(token.SEMICOLON) {	// 之后跳过了一些表达式，直到遇见分号为止。
+	for !p.curTokenIs(token.SEMICOLON) { // 之后跳过了一些表达式，直到遇见分号为止。
 		p.nextToken()
 	}
 
@@ -193,7 +196,7 @@ func (p *Parser) parseExpressionStatement() *ast.ExpressionStatement {
 	stmt := &ast.ExpressionStatement{Token: p.curToken}
 	stmt.Expression = p.parseExpression(LOWEST)
 
-	if p.peekTokenIs(token.SEMICOLON) {			// 检查可选的分号，没错，分号是可选的。
+	if p.peekTokenIs(token.SEMICOLON) { // 检查可选的分号，没错，分号是可选的。
 		p.nextToken()
 	}
 
@@ -201,12 +204,12 @@ func (p *Parser) parseExpressionStatement() *ast.ExpressionStatement {
 }
 
 func (p *Parser) noPrefixParseFnError(t token.TokenType) {
-    msg := fmt.Sprintf("no prefix parse function for %s found", t)
-    p.errors = append(p.errors, msg)
+	msg := fmt.Sprintf("no prefix parse function for %s found", t)
+	p.errors = append(p.errors, msg)
 }
 
 func (p *Parser) parseExpression(precedence int) ast.Expression {
-	prefix := p.prefixParseFns[p.curToken.Type]			// 检查前缀位置是否有与p.curToken.Type关联的解析函数
+	prefix := p.prefixParseFns[p.curToken.Type] // 检查前缀位置是否有与p.curToken.Type关联的解析函数
 	if prefix == nil {
 		p.noPrefixParseFnError(p.curToken.Type)
 
@@ -230,18 +233,22 @@ func (p *Parser) parseExpression(precedence int) ast.Expression {
 }
 
 func (p *Parser) parseIntegerLiteral() ast.Expression {
-    lit := &ast.IntegerLiteral{Token: p.curToken}
+	lit := &ast.IntegerLiteral{Token: p.curToken}
 
-    value, err := strconv.ParseInt(p.curToken.Literal, 0, 64)
-    if err != nil {
-        msg := fmt.Sprintf("could not parse %q as integer", p.curToken.Literal)
-        p.errors = append(p.errors, msg)
-        return nil
-    }
+	value, err := strconv.ParseInt(p.curToken.Literal, 0, 64)
+	if err != nil {
+		msg := fmt.Sprintf("could not parse %q as integer", p.curToken.Literal)
+		p.errors = append(p.errors, msg)
+		return nil
+	}
 
-    lit.Value = value
+	lit.Value = value
 
-    return lit
+	return lit
+}
+
+func (p *Parser) parseBoolean() ast.Expression {
+	return &ast.Boolean{Token: p.curToken, Value: p.curTokenIs(token.TRUE)}
 }
 
 func (p *Parser) expectPeek(t token.TokenType) bool {
